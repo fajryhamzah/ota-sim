@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"sync"
-	"time"
 
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/types"
@@ -55,14 +54,14 @@ func (r *BatikRepo) FetchFlight(ctx context.Context, request types.FlightSearchR
 }
 
 func (r *BatikRepo) mapResponseToFlight(b types.BatikFlight) (*types.Flight, error) {
-	const batikTimeLayout = "2006-01-02T15:04:05-0700"
+	const layout = "2006-01-02T15:04:05-0700"
 
-	dep, err := time.Parse(batikTimeLayout, b.DepartureDateTime)
+	dep, err := utils.ParseToJakartaTime(b.DepartureDateTime, layout)
 	if err != nil {
 		return nil, err
 	}
 
-	arr, err := time.Parse(batikTimeLayout, b.ArrivalDateTime)
+	arr, err := utils.ParseToJakartaTime(b.ArrivalDateTime, layout)
 	if err != nil {
 		return nil, err
 	}
@@ -89,10 +88,12 @@ func (r *BatikRepo) mapResponseToFlight(b types.BatikFlight) (*types.Flight, err
 		AvailableSeat: b.SeatsAvailable,
 
 		Metadata: map[string]any{
-			constants.METADATA_AIRCRAFT_MODEL:   b.AircraftModel,
-			constants.METADATA_BAGGAGE_CARRY_ON: parsedBaggage.CarryOn,
-			constants.METADATA_BAGGAGE_CHECKED:  parsedBaggage.Checked,
-			constants.METADATA_AMENITIES:        b.OnboardServices,
+			constants.METADATA_AIRCRAFT_MODEL:              b.AircraftModel,
+			constants.METADATA_BAGGAGE_CARRY_ON:            parsedBaggage.CarryOn,
+			constants.METADATA_BAGGAGE_CHECKED:             parsedBaggage.Checked,
+			constants.METADATA_AMENITIES:                   b.OnboardServices,
+			constants.METADATA_ORIGINAL_ARRIVAL_TIMEZONE:   constants.DEFAULT_TIMEZONE,
+			constants.METADATA_ORIGINAL_DEPARTURE_TIMEZONE: constants.DEFAULT_TIMEZONE,
 		},
 	}
 

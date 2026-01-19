@@ -55,12 +55,13 @@ func (r *AirasiaRepo) FetchFlight(ctx context.Context, request types.FlightSearc
 }
 
 func (r *AirasiaRepo) mapResponseToFlight(a types.AirAsiaFlight) (*types.Flight, error) {
-	dep, err := time.Parse(time.RFC3339, a.DepartTime)
+	layout := time.RFC3339
+	dep, err := utils.ParseToJakartaTime(a.DepartTime, layout)
 	if err != nil {
 		return nil, err
 	}
 
-	arr, err := time.Parse(time.RFC3339, a.ArriveTime)
+	arr, err := utils.ParseToJakartaTime(a.ArriveTime, layout)
 	if err != nil {
 		return nil, err
 	}
@@ -86,9 +87,11 @@ func (r *AirasiaRepo) mapResponseToFlight(a types.AirAsiaFlight) (*types.Flight,
 		AvailableSeat: a.Seats,
 
 		Metadata: map[string]any{
-			constants.METADATA_DIRECT_FLIGHT:    a.Direct,
-			constants.METADATA_BAGGAGE_CARRY_ON: parsedBaggage.CarryOn,
-			constants.METADATA_BAGGAGE_CHECKED:  parsedBaggage.Checked,
+			constants.METADATA_DIRECT_FLIGHT:               a.Direct,
+			constants.METADATA_BAGGAGE_CARRY_ON:            parsedBaggage.CarryOn,
+			constants.METADATA_BAGGAGE_CHECKED:             parsedBaggage.Checked,
+			constants.METADATA_ORIGINAL_ARRIVAL_TIMEZONE:   constants.DEFAULT_TIMEZONE,
+			constants.METADATA_ORIGINAL_DEPARTURE_TIMEZONE: constants.DEFAULT_TIMEZONE,
 		},
 	}
 

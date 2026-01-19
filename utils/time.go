@@ -1,9 +1,13 @@
 package utils
 
-import "time"
+import (
+	"time"
+
+	"github.com/fajryhamzah/ota-sim/constants"
+)
 
 func toJakartaTime(t time.Time) time.Time {
-	locJakarta, err := time.LoadLocation("Asia/Jakarta")
+	locJakarta, err := time.LoadLocation(constants.DEFAULT_TIMEZONE)
 	if err != nil {
 		// fallback to UTC if Jakarta timezone cannot be loaded
 		return t.UTC()

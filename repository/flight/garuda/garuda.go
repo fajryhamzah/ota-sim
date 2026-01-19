@@ -55,12 +55,13 @@ func (r *GarudaRepo) FetchFlight(ctx context.Context, request types.FlightSearch
 }
 
 func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, error) {
-	dep, err := time.Parse(time.RFC3339, g.Departure.Time)
+	layout := time.RFC3339
+	dep, err := utils.ParseToJakartaTime(g.Departure.Time, layout)
 	if err != nil {
 		return nil, err
 	}
 
-	arr, err := time.Parse(time.RFC3339, g.Arrival.Time)
+	arr, err := utils.ParseToJakartaTime(g.Arrival.Time, layout)
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +76,7 @@ func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, e
 		Departure:   dep,
 		Arrival:     arr,
 		DurationMin: g.DurationMin,
-		Stops:       g.Stops,
+		Stops:       len(g.Segments) - 1,
 
 		Price:    g.Price.Amount,
 		Currency: g.Price.Currency,
@@ -84,12 +85,14 @@ func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, e
 		AvailableSeat: g.AvailableSeats,
 
 		Metadata: map[string]any{
-			constants.METADATA_AIRCRAFT_MODEL:     g.Aircraft,
-			constants.METADATA_AMENITIES:          g.Amenities,
-			constants.METADATA_TERMINAL_DEPARTURE: g.Departure.Terminal,
-			constants.METADATA_TERMINAL_ARRIVAL:   g.Arrival.Terminal,
-			constants.METADATA_BAGGAGE_CARRY_ON:   g.Baggage.CarryOn,
-			constants.METADATA_BAGGAGE_CHECKED:    g.Baggage.Checked,
+			constants.METADATA_AIRCRAFT_MODEL:              g.Aircraft,
+			constants.METADATA_AMENITIES:                   g.Amenities,
+			constants.METADATA_TERMINAL_DEPARTURE:          g.Departure.Terminal,
+			constants.METADATA_TERMINAL_ARRIVAL:            g.Arrival.Terminal,
+			constants.METADATA_BAGGAGE_CARRY_ON:            g.Baggage.CarryOn,
+			constants.METADATA_BAGGAGE_CHECKED:             g.Baggage.Checked,
+			constants.METADATA_ORIGINAL_ARRIVAL_TIMEZONE:   constants.DEFAULT_TIMEZONE,
+			constants.METADATA_ORIGINAL_DEPARTURE_TIMEZONE: constants.DEFAULT_TIMEZONE,
 		},
 	}
 
