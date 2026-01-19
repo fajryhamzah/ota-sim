@@ -17,15 +17,19 @@ type Flight struct {
 	Price    int
 	Currency string
 
+	CabinClass    string
+	AvailableSeat int
+
 	Segments []Segment
 
 	Metadata map[string]any
 }
 
 type Segment struct {
-	From       string
-	To         string
-	Departure  time.Time
-	Arrival    time.Time
-	FlightCode string
+	From              string
+	To                string
+	Departure         time.Time
+	Arrival           time.Time
+	WaitTimeInMinutes int
+	FlightCode        string
 }

@@ -65,6 +65,8 @@ func (r *AirasiaRepo) mapResponseToFlight(a types.AirAsiaFlight) (*types.Flight,
 		return nil, err
 	}
 
+	parsedBaggage := parseBaggage(a.BaggageNote)
+
 	flight := &types.Flight{
 		ID:          a.FlightCode,
 		AirlineCode: "QZ",
@@ -78,12 +80,15 @@ func (r *AirasiaRepo) mapResponseToFlight(a types.AirAsiaFlight) (*types.Flight,
 		Stops:       len(a.Stops),
 
 		Price:    a.PriceIDR,
-		Currency: "IDR",
+		Currency: constants.DEFAULT_CURRENCY,
+
+		CabinClass:    utils.NormalizeText(a.CabinClass),
+		AvailableSeat: a.Seats,
 
 		Metadata: map[string]any{
-			"cabin_class":  a.CabinClass,
-			"baggage_note": a.BaggageNote,
-			"seats":        a.Seats,
+			constants.METADATA_DIRECT_FLIGHT:    a.Direct,
+			constants.METADATA_BAGGAGE_CARRY_ON: parsedBaggage.CarryOn,
+			constants.METADATA_BAGGAGE_CHECKED:  parsedBaggage.Checked,
 		},
 	}
 
@@ -106,11 +111,12 @@ func (r *AirasiaRepo) mapResponseToFlight(a types.AirAsiaFlight) (*types.Flight,
 
 	for _, stop := range a.Stops {
 		flight.Segments = append(flight.Segments, types.Segment{
-			From:       prevFrom,
-			To:         stop.Airport,
-			Departure:  prevDep,
-			Arrival:    prevDep,
-			FlightCode: a.FlightCode,
+			From:              prevFrom,
+			To:                stop.Airport,
+			Departure:         prevDep,
+			Arrival:           prevDep,
+			FlightCode:        a.FlightCode,
+			WaitTimeInMinutes: stop.WaitTimeMinute,
 		})
 		prevFrom = stop.Airport
 	}
