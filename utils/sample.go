@@ -15,6 +15,8 @@ func LoadJSONSampleResponse[T types.AirlineResponse](airlineCode string) (*T, er
 	switch airlineCode {
 	case constants.BATIK_AIRLINE:
 		path = fmt.Sprintf(path, "batik_air")
+	case constants.LION_AIRLINE:
+		path = fmt.Sprintf(path, "lion_air")
 	default:
 		return nil, errors.New("Invalid airline code")
 	}

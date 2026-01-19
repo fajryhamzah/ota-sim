@@ -16,11 +16,11 @@ type BatikRepo struct {
 
 var (
 	batikClient *BatikRepo
-	batikOnce   sync.Once
+	once        sync.Once
 )
 
 func GetBatikRepo() types.FlightRepositoryInterface {
-	batikOnce.Do(func() {
+	once.Do(func() {
 		batikClient = &BatikRepo{}
 	})
 
