@@ -100,11 +100,12 @@ func (r *BatikRepo) mapResponseToFlight(b types.BatikFlight) (*types.Flight, err
 	if len(b.Connections) == 0 {
 		flight.Segments = []types.Segment{
 			{
-				From:       b.Origin,
-				To:         b.Destination,
-				Departure:  dep,
-				Arrival:    arr,
-				FlightCode: b.FlightNumber,
+				From:              b.Origin,
+				To:                b.Destination,
+				Departure:         dep,
+				Arrival:           arr,
+				FlightCode:        b.FlightNumber,
+				WaitTimeInMinutes: duration,
 			},
 		}
 	} else {
@@ -113,11 +114,12 @@ func (r *BatikRepo) mapResponseToFlight(b types.BatikFlight) (*types.Flight, err
 
 		for _, c := range b.Connections {
 			flight.Segments = append(flight.Segments, types.Segment{
-				From:       prevFrom,
-				To:         c.StopAirport,
-				Departure:  prevDep,
-				Arrival:    prevDep,
-				FlightCode: b.FlightNumber,
+				From:              prevFrom,
+				To:                c.StopAirport,
+				Departure:         prevDep,
+				Arrival:           prevDep,
+				FlightCode:        b.FlightNumber,
+				WaitTimeInMinutes: parseDurationToMinutes(c.StopDuration),
 			})
 
 			prevFrom = c.StopAirport
