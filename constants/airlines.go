@@ -1,0 +1,8 @@
+package constants
+
+const (
+	AIRASIA_AIRLINE = "AIRASIA"
+	BATIK_AIRLINE   = "BATIK"
+	GARUDA_AIRLINE  = "GA"
+	LION_AIRLINE    = "LIONAIR"
+)
