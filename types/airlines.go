@@ -2,5 +2,6 @@ package types
 
 type AirlineResponse interface {
 	BatikResponse |
-	LionResponse
+		LionResponse |
+		AirAsiaResponse
 }

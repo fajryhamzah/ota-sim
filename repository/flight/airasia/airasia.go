@@ -1,0 +1,127 @@
+package airasia
+
+import (
+	"context"
+	"fmt"
+	"sync"
+	"time"
+
+	"github.com/fajryhamzah/ota-sim/constants"
+	"github.com/fajryhamzah/ota-sim/types"
+	"github.com/fajryhamzah/ota-sim/utils"
+)
+
+type AirasiaRepo struct {
+}
+
+var (
+	airasiaClient *AirasiaRepo
+	once          sync.Once
+)
+
+func GetAirAsiaRepo() types.FlightRepositoryInterface {
+	once.Do(func() {
+		airasiaClient = &AirasiaRepo{}
+	})
+
+	return airasiaClient
+}
+
+func (r *AirasiaRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
+	// Hit endpoint
+	resp, err := utils.LoadJSONSampleResponse[types.AirAsiaResponse](constants.AIRASIA_AIRLINE)
+
+	if err != nil {
+		return nil, fmt.Errorf("Failed to get response from AirAsia API: %w", err)
+	}
+
+	if resp.Status != "ok" {
+		return nil, fmt.Errorf("Failed to get response from AirAsia API: Invalid response code")
+	}
+
+	flights := make([]*types.Flight, 0)
+
+	for _, airFlight := range resp.Flights {
+		flight, err := r.mapResponseToFlight(airFlight)
+
+		if err != nil {
+			return nil, fmt.Errorf("Failed to parse response from AirAsia API: %w", err)
+		}
+
+		flights = append(flights, flight)
+	}
+
+	return flights, nil
+}
+
+func (r *AirasiaRepo) mapResponseToFlight(a types.AirAsiaFlight) (*types.Flight, error) {
+	dep, err := time.Parse(time.RFC3339, a.DepartTime)
+	if err != nil {
+		return nil, err
+	}
+
+	arr, err := time.Parse(time.RFC3339, a.ArriveTime)
+	if err != nil {
+		return nil, err
+	}
+
+	flight := &types.Flight{
+		ID:          a.FlightCode,
+		AirlineCode: "QZ",
+		AirlineName: a.Airline,
+		Origin:      a.FromAirport,
+		Destination: a.ToAirport,
+
+		Departure:   dep,
+		Arrival:     arr,
+		DurationMin: int(a.DurationHour * 60),
+		Stops:       len(a.Stops),
+
+		Price:    a.PriceIDR,
+		Currency: "IDR",
+
+		Metadata: map[string]any{
+			"cabin_class":  a.CabinClass,
+			"baggage_note": a.BaggageNote,
+			"seats":        a.Seats,
+		},
+	}
+
+	// Segments
+	if a.Direct || len(a.Stops) == 0 {
+		flight.Segments = []types.Segment{
+			{
+				From:       a.FromAirport,
+				To:         a.ToAirport,
+				Departure:  dep,
+				Arrival:    arr,
+				FlightCode: a.FlightCode,
+			},
+		}
+		return flight, nil
+	}
+
+	prevFrom := a.FromAirport
+	prevDep := dep
+
+	for _, stop := range a.Stops {
+		flight.Segments = append(flight.Segments, types.Segment{
+			From:       prevFrom,
+			To:         stop.Airport,
+			Departure:  prevDep,
+			Arrival:    prevDep,
+			FlightCode: a.FlightCode,
+		})
+		prevFrom = stop.Airport
+	}
+
+	flight.Segments = append(flight.Segments, types.Segment{
+		From:       prevFrom,
+		To:         a.ToAirport,
+		Departure:  prevDep,
+		Arrival:    arr,
+		FlightCode: a.FlightCode,
+	})
+
+	return flight, nil
+}
