@@ -4,5 +4,3 @@ type AirlineResponse interface {
 	BatikResponse
 }
 
-type BatikResponse struct {
-}
