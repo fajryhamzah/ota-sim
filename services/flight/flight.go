@@ -47,7 +47,7 @@ func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchR
 		flightData = append(flightData, res.flights...)
 	}
 
-	// apply filter
+	flightData = f.filter(flightData, request)
 	// apply sort + rank
 
 	return f.buildResponse(ctx, flightData, request), nil
