@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/fajryhamzah/ota-sim/constants"
@@ -22,4 +23,17 @@ func ParseToJakartaTime(datetime, layout string) (time.Time, error) {
 	}
 
 	return toJakartaTime(t), nil
+}
+
+func FormatTimeDuration(minutes int) string {
+	h := minutes / 60
+	m := minutes % 60
+
+	if h > 0 && m > 0 {
+		return fmt.Sprintf("%dh %dm", h, m)
+	} else if h > 0 {
+		return fmt.Sprintf("%dh", h)
+	} else {
+		return fmt.Sprintf("%dm", m)
+	}
 }

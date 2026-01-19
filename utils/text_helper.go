@@ -19,3 +19,13 @@ func CabinClassConverter(cabinClass string) string {
 
 	return class
 }
+
+func AirportToCityConvert(airportCode string) string {
+	city, ok := constants.AIRPORT_TO_CITY_MAP[NormalizeText(airportCode)]
+
+	if !ok {
+		return ""
+	}
+
+	return city
+}
