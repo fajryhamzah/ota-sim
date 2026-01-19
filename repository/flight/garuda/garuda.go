@@ -1,0 +1,128 @@
+package garuda
+
+import (
+	"context"
+	"fmt"
+	"sync"
+	"time"
+
+	"github.com/fajryhamzah/ota-sim/constants"
+	"github.com/fajryhamzah/ota-sim/types"
+	"github.com/fajryhamzah/ota-sim/utils"
+)
+
+type GarudaRepo struct {
+}
+
+var (
+	garudaClient *GarudaRepo
+	once         sync.Once
+)
+
+func GetGarudaRepo() types.FlightRepositoryInterface {
+	once.Do(func() {
+		garudaClient = &GarudaRepo{}
+	})
+
+	return garudaClient
+}
+
+func (r *GarudaRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
+	// Hit endpoint
+	resp, err := utils.LoadJSONSampleResponse[types.GarudaResponse](constants.GARUDA_AIRLINE)
+
+	if err != nil {
+		return nil, fmt.Errorf("Failed to get response from Garuda API: %w", err)
+	}
+
+	if resp.Status != "success" {
+		return nil, fmt.Errorf("Failed to get response from Garuda API: Invalid response code")
+	}
+
+	flights := make([]*types.Flight, 0)
+
+	for _, airFlight := range resp.Flights {
+		flight, err := r.mapResponseToFlight(airFlight)
+
+		if err != nil {
+			return nil, fmt.Errorf("Failed to parse response from Garuda API: %w", err)
+		}
+
+		flights = append(flights, flight)
+	}
+
+	return flights, nil
+}
+
+func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, error) {
+	dep, err := time.Parse(time.RFC3339, g.Departure.Time)
+	if err != nil {
+		return nil, err
+	}
+
+	arr, err := time.Parse(time.RFC3339, g.Arrival.Time)
+	if err != nil {
+		return nil, err
+	}
+
+	flight := &types.Flight{
+		ID:          g.FlightID,
+		AirlineCode: g.AirlineCode,
+		AirlineName: g.Airline,
+		Origin:      g.Departure.Airport,
+		Destination: g.Arrival.Airport,
+
+		Departure:   dep,
+		Arrival:     arr,
+		DurationMin: g.DurationMin,
+		Stops:       g.Stops,
+
+		Price:    g.Price.Amount,
+		Currency: g.Price.Currency,
+
+		Metadata: map[string]any{
+			"aircraft":        g.Aircraft,
+			"fare_class":      g.FareClass,
+			"amenities":       g.Amenities,
+			"available_seats": g.AvailableSeats,
+			"terminal_dep":    g.Departure.Terminal,
+			"terminal_arr":    g.Arrival.Terminal,
+			"baggage":         g.Baggage,
+		},
+	}
+
+	// Segments
+	if len(g.Segments) == 0 {
+		flight.Segments = []types.Segment{
+			{
+				From:       g.Departure.Airport,
+				To:         g.Arrival.Airport,
+				Departure:  dep,
+				Arrival:    arr,
+				FlightCode: g.FlightID,
+			},
+		}
+		return flight, nil
+	}
+
+	for _, s := range g.Segments {
+		sDep, err := time.Parse(time.RFC3339, s.Departure.Time)
+		if err != nil {
+			return nil, err
+		}
+		sArr, err := time.Parse(time.RFC3339, s.Arrival.Time)
+		if err != nil {
+			return nil, err
+		}
+
+		flight.Segments = append(flight.Segments, types.Segment{
+			From:       s.Departure.Airport,
+			To:         s.Arrival.Airport,
+			Departure:  sDep,
+			Arrival:    sArr,
+			FlightCode: s.FlightNumber,
+		})
+	}
+
+	return flight, nil
+}

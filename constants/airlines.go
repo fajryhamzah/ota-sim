@@ -3,6 +3,6 @@ package constants
 const (
 	AIRASIA_AIRLINE = "AIRASIA"
 	BATIK_AIRLINE   = "BATIK"
-	GARUDA_AIRLINE  = "GA"
+	GARUDA_AIRLINE  = "GARUDA"
 	LION_AIRLINE    = "LIONAIR"
 )
