@@ -80,14 +80,16 @@ func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, e
 		Price:    g.Price.Amount,
 		Currency: g.Price.Currency,
 
+		CabinClass:    utils.CabinClassConverter(g.FareClass),
+		AvailableSeat: g.AvailableSeats,
+
 		Metadata: map[string]any{
-			"aircraft":        g.Aircraft,
-			"fare_class":      g.FareClass,
-			"amenities":       g.Amenities,
-			"available_seats": g.AvailableSeats,
-			"terminal_dep":    g.Departure.Terminal,
-			"terminal_arr":    g.Arrival.Terminal,
-			"baggage":         g.Baggage,
+			constants.METADATA_AIRCRAFT_MODEL:     g.Aircraft,
+			constants.METADATA_AMENITIES:          g.Amenities,
+			constants.METADATA_TERMINAL_DEPARTURE: g.Departure.Terminal,
+			constants.METADATA_TERMINAL_ARRIVAL:   g.Arrival.Terminal,
+			constants.METADATA_BAGGAGE_CARRY_ON:   g.Baggage.CarryOn,
+			constants.METADATA_BAGGAGE_CHECKED:    g.Baggage.Checked,
 		},
 	}
 
@@ -95,11 +97,12 @@ func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, e
 	if len(g.Segments) == 0 {
 		flight.Segments = []types.Segment{
 			{
-				From:       g.Departure.Airport,
-				To:         g.Arrival.Airport,
-				Departure:  dep,
-				Arrival:    arr,
-				FlightCode: g.FlightID,
+				From:              g.Departure.Airport,
+				To:                g.Arrival.Airport,
+				Departure:         dep,
+				Arrival:           arr,
+				FlightCode:        g.FlightID,
+				WaitTimeInMinutes: g.DurationMin,
 			},
 		}
 		return flight, nil
@@ -116,11 +119,12 @@ func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, e
 		}
 
 		flight.Segments = append(flight.Segments, types.Segment{
-			From:       s.Departure.Airport,
-			To:         s.Arrival.Airport,
-			Departure:  sDep,
-			Arrival:    sArr,
-			FlightCode: s.FlightNumber,
+			From:              s.Departure.Airport,
+			To:                s.Arrival.Airport,
+			Departure:         sDep,
+			Arrival:           sArr,
+			FlightCode:        s.FlightNumber,
+			WaitTimeInMinutes: s.DurationMin,
 		})
 	}
 
