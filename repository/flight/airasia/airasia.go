@@ -82,7 +82,7 @@ func (r *AirasiaRepo) mapResponseToFlight(a types.AirAsiaFlight) (*types.Flight,
 		Price:    a.PriceIDR,
 		Currency: constants.DEFAULT_CURRENCY,
 
-		CabinClass:    utils.NormalizeText(a.CabinClass),
+		CabinClass:    utils.CabinClassConverter(a.CabinClass),
 		AvailableSeat: a.Seats,
 
 		Metadata: map[string]any{

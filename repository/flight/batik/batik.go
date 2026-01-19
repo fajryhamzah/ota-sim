@@ -67,6 +67,9 @@ func (r *BatikRepo) mapResponseToFlight(b types.BatikFlight) (*types.Flight, err
 		return nil, err
 	}
 
+	duration := parseDurationToMinutes(b.TravelTime)
+	parsedBaggage := parseBaggage(b.BaggageInfo)
+
 	flight := &types.Flight{
 		ID:          b.FlightNumber,
 		AirlineCode: b.AirlineIATA,
@@ -76,17 +79,20 @@ func (r *BatikRepo) mapResponseToFlight(b types.BatikFlight) (*types.Flight, err
 
 		Departure:   dep,
 		Arrival:     arr,
-		DurationMin: int(arr.Sub(dep).Minutes()),
+		DurationMin: duration,
 		Stops:       b.NumberOfStops,
 
 		Price:    b.Fare.TotalPrice,
 		Currency: b.Fare.Currency,
 
+		CabinClass:    utils.CabinClassConverter(b.Fare.Class),
+		AvailableSeat: b.SeatsAvailable,
+
 		Metadata: map[string]any{
-			"aircraft_model": b.AircraftModel,
-			"baggage_info":   b.BaggageInfo,
-			"services":       b.OnboardServices,
-			"fare_class":     b.Fare.Class,
+			constants.METADATA_AIRCRAFT_MODEL:   b.AircraftModel,
+			constants.METADATA_BAGGAGE_CARRY_ON: parsedBaggage.CarryOn,
+			constants.METADATA_BAGGAGE_CHECKED:  parsedBaggage.Checked,
+			constants.METADATA_AMENITIES:        b.OnboardServices,
 		},
 	}
 
