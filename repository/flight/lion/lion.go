@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"sync"
-	"time"
 
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/types"
@@ -57,14 +56,25 @@ func (r *LionRepo) FetchFlight(ctx context.Context, request types.FlightSearchRe
 func (r *LionRepo) mapResponseToFlight(l types.LionFlight) (*types.Flight, error) {
 	const layout = "2006-01-02T15:04:05"
 
-	dep, err := time.Parse(layout, l.Schedule.Departure)
+	dep, err := utils.ParseToJakartaTime(l.Schedule.Departure, layout)
 	if err != nil {
 		return nil, err
 	}
 
-	arr, err := time.Parse(layout, l.Schedule.Arrival)
+	arr, err := utils.ParseToJakartaTime(l.Schedule.Arrival, layout)
+
 	if err != nil {
 		return nil, err
+	}
+
+	amenities := make([]string, 0)
+
+	if l.Services.WifiAvailable {
+		amenities = append(amenities, "Wi-Fi")
+	}
+
+	if l.Services.MealsIncluded {
+		amenities = append(amenities, "Meals")
 	}
 
 	flight := &types.Flight{
@@ -82,14 +92,16 @@ func (r *LionRepo) mapResponseToFlight(l types.LionFlight) (*types.Flight, error
 		Price:    l.Pricing.Total,
 		Currency: l.Pricing.Currency,
 
+		CabinClass:    utils.CabinClassConverter(l.Pricing.FareType),
+		AvailableSeat: l.SeatsLeft,
+
 		Metadata: map[string]any{
-			"plane_type":   l.PlaneType,
-			"fare_type":    l.Pricing.FareType,
-			"wifi":         l.Services.WifiAvailable,
-			"meals":        l.Services.MealsIncluded,
-			"baggage":      l.Services.Baggage,
-			"timezone_dep": l.Schedule.DepartureTimezone,
-			"timezone_arr": l.Schedule.ArrivalTimezone,
+			constants.METADATA_AIRCRAFT_MODEL:              l.PlaneType,
+			constants.METADATA_AMENITIES:                   amenities,
+			constants.METADATA_BAGGAGE_CARRY_ON:            l.Services.Baggage.Cabin,
+			constants.METADATA_BAGGAGE_CHECKED:             l.Services.Baggage.Hold,
+			constants.METADATA_ORIGINAL_DEPARTURE_TIMEZONE: l.Schedule.DepartureTimezone,
+			constants.METADATA_ORIGINAL_ARRIVAL_TIMEZONE:   l.Schedule.ArrivalTimezone,
 		},
 	}
 
@@ -97,11 +109,12 @@ func (r *LionRepo) mapResponseToFlight(l types.LionFlight) (*types.Flight, error
 	if l.IsDirect || len(l.Layovers) == 0 {
 		flight.Segments = []types.Segment{
 			{
-				From:       l.Route.From.Code,
-				To:         l.Route.To.Code,
-				Departure:  dep,
-				Arrival:    arr,
-				FlightCode: l.ID,
+				From:              l.Route.From.Code,
+				To:                l.Route.To.Code,
+				Departure:         dep,
+				Arrival:           arr,
+				FlightCode:        l.ID,
+				WaitTimeInMinutes: l.FlightTime,
 			},
 		}
 		return flight, nil
@@ -113,11 +126,12 @@ func (r *LionRepo) mapResponseToFlight(l types.LionFlight) (*types.Flight, error
 
 	for _, layover := range l.Layovers {
 		flight.Segments = append(flight.Segments, types.Segment{
-			From:       prevFrom,
-			To:         layover.Airport,
-			Departure:  prevDep,
-			Arrival:    prevDep,
-			FlightCode: l.ID,
+			From:              prevFrom,
+			To:                layover.Airport,
+			Departure:         prevDep,
+			Arrival:           prevDep,
+			FlightCode:        l.ID,
+			WaitTimeInMinutes: layover.DurationMinutes,
 		})
 		prevFrom = layover.Airport
 	}
