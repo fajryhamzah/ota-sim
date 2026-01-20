@@ -13,6 +13,7 @@ var (
 		originDestinationFilter,
 		dateFilter,
 		priceFilter,
+		numberOfStopsFilter,
 	}
 )
 

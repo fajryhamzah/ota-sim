@@ -9,6 +9,7 @@ type FlightSearchRequest struct {
 	Duration    int                          `json:"duration"`
 	Passengers  string                       `json:"passengers"`
 	CabinClass  string                       `json:"cabin_class"`
+	MaxStop     int                          `json:"max_stop"`
 }
 
 type FlighSearchDateRequest struct {
