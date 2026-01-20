@@ -1,0 +1,162 @@
+// request
+curl --location 'localhost:8080/search' \
+--header 'Content-Type: application/json' \
+--data '{
+    "origin": "CGK",
+    "destination": "DPS",
+    "date": {
+      "departure_date": "2025-12-15"
+    },
+    "airline_codes": ["LIONAIR"]
+  }'
+
+// response
+{
+    "search_criteria": {
+        "origin": "CGK",
+        "destination": "DPS",
+        "date": {
+            "departure_date": "2025-12-15",
+            "arrival_date": ""
+        },
+        "price_range": {
+            "min": 0,
+            "max": 0
+        },
+        "airline_codes": [
+            "LIONAIR"
+        ],
+        "max_duration": null,
+        "passengers": "",
+        "cabin_class": "",
+        "max_stop": null,
+        "sort": ""
+    },
+    "metadata": {
+        "total_results": 3,
+        "providers_queried": 1,
+        "providers_succeeded": 1,
+        "providers_failed": 0,
+        "search_time_ms": 0,
+        "cache_hit": true
+    },
+    "flights": [
+        {
+            "id": "JT740_LionAir",
+            "provider": "Lion Air",
+            "airline": {
+                "name": "Lion Air",
+                "code": "JT"
+            },
+            "flight_number": "JT740",
+            "departure": {
+                "airport": "DPS",
+                "city": "Denpasar",
+                "datetime": "2025-12-15 12:30:00 +0700 WIB",
+                "timestamp": 1765776600
+            },
+            "arrival": {
+                "airport": "CGK",
+                "city": "Jakarta",
+                "datetime": "2025-12-15 15:15:00 +0700 WIB",
+                "timestamp": 1765786500
+            },
+            "duration": {
+                "total_minutes": 105,
+                "formatted": "1h 45m"
+            },
+            "stops": 0,
+            "price": {
+                "amount": 950000,
+                "formatted": "Rp950,000",
+                "currency": "IDR"
+            },
+            "available_seats": 45,
+            "cabin_class": "economy",
+            "aircraft": "Boeing 737-900ER",
+            "amenities": [],
+            "baggage": {
+                "carry_on": "7 kg",
+                "checked": "20 kg"
+            }
+        },
+        {
+            "id": "JT742_LionAir",
+            "provider": "Lion Air",
+            "airline": {
+                "name": "Lion Air",
+                "code": "JT"
+            },
+            "flight_number": "JT742",
+            "departure": {
+                "airport": "DPS",
+                "city": "Denpasar",
+                "datetime": "2025-12-15 18:45:00 +0700 WIB",
+                "timestamp": 1765799100
+            },
+            "arrival": {
+                "airport": "CGK",
+                "city": "Jakarta",
+                "datetime": "2025-12-15 21:35:00 +0700 WIB",
+                "timestamp": 1765809300
+            },
+            "duration": {
+                "total_minutes": 110,
+                "formatted": "1h 50m"
+            },
+            "stops": 0,
+            "price": {
+                "amount": 890000,
+                "formatted": "Rp890,000",
+                "currency": "IDR"
+            },
+            "available_seats": 38,
+            "cabin_class": "economy",
+            "aircraft": "Boeing 737-800",
+            "amenities": [],
+            "baggage": {
+                "carry_on": "7 kg",
+                "checked": "20 kg"
+            }
+        },
+        {
+            "id": "JT650_LionAir",
+            "provider": "Lion Air",
+            "airline": {
+                "name": "Lion Air",
+                "code": "JT"
+            },
+            "flight_number": "JT650",
+            "departure": {
+                "airport": "DPS",
+                "city": "Denpasar",
+                "datetime": "2025-12-15 23:20:00 +0700 WIB",
+                "timestamp": 1765815600
+            },
+            "arrival": {
+                "airport": "CGK",
+                "city": "Jakarta",
+                "datetime": "2025-12-16 04:10:00 +0700 WIB",
+                "timestamp": 1765833000
+            },
+            "duration": {
+                "total_minutes": 230,
+                "formatted": "3h 50m"
+            },
+            "stops": 1,
+            "price": {
+                "amount": 780000,
+                "formatted": "Rp780,000",
+                "currency": "IDR"
+            },
+            "available_seats": 52,
+            "cabin_class": "economy",
+            "aircraft": "Boeing 737-800",
+            "amenities": [],
+            "baggage": {
+                "carry_on": "7 kg",
+                "checked": "20 kg"
+            }
+        }
+    ]
+}
