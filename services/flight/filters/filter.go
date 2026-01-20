@@ -12,9 +12,12 @@ var (
 		// but just to be sure, we can filter it again here
 		originDestinationFilter,
 		dateFilter,
+
+		// Optional filter
 		priceFilter,
 		numberOfStopsFilter,
 		airlinesFilter,
+		durationFilter,
 	}
 )
 

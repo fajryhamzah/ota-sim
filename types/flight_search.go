@@ -6,7 +6,7 @@ type FlightSearchRequest struct {
 	Date        FlighSearchDateRequest       `json:"date"`
 	PriceRange  FlighSearchPriceRangeRequest `json:"price_range"`
 	Airlines    []string                     `json:"airline_codes"`
-	Duration    int                          `json:"duration"`
+	Duration    *int                         `json:"max_duration"`
 	Passengers  string                       `json:"passengers"`
 	CabinClass  string                       `json:"cabin_class"`
 	MaxStop     *int                         `json:"max_stop"`
