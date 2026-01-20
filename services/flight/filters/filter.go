@@ -25,12 +25,6 @@ func Filter(flights []*types.Flight, req *types.FlightSearchRequest) []*types.Fl
 	req.Destination = utils.NormalizeText(req.Destination)
 	req.Origin = utils.NormalizeText(req.Origin)
 
-	req.AirlineMap = make(map[string]bool)
-
-	for _, airline := range req.Airlines {
-		req.AirlineMap[airline] = true
-	}
-
 	filterred := make([]*types.Flight, 0)
 
 	for _, flight := range flights {

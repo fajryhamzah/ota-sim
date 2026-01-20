@@ -28,7 +28,7 @@ func GetBatikRepo() types.FlightRepositoryInterface {
 
 func (r *BatikRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
 	// Hit endpoint
-	resp, err := utils.LoadJSONSampleResponse[types.BatikResponse](constants.BATIK_AIRLINE)
+	resp, err := utils.LoadJSONSampleResponse[types.BatikResponse](ctx, constants.BATIK_AIRLINE)
 
 	if err != nil {
 		return nil, fmt.Errorf("Failed to get response from Batik API: %w", err)
@@ -74,8 +74,8 @@ func (r *BatikRepo) mapResponseToFlight(b types.BatikFlight) (*types.Flight, err
 		AirlineCode:         b.AirlineIATA,
 		AirlineName:         b.AirlineName,
 		AirlineInternalCode: constants.BATIK_AIRLINE,
-		Origin:      b.Origin,
-		Destination: b.Destination,
+		Origin:              b.Origin,
+		Destination:         b.Destination,
 
 		Departure:   dep,
 		Arrival:     arr,

@@ -29,7 +29,7 @@ func GetGarudaRepo() types.FlightRepositoryInterface {
 
 func (r *GarudaRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
 	// Hit endpoint
-	resp, err := utils.LoadJSONSampleResponse[types.GarudaResponse](constants.GARUDA_AIRLINE)
+	resp, err := utils.LoadJSONSampleResponse[types.GarudaResponse](ctx, constants.GARUDA_AIRLINE)
 
 	if err != nil {
 		return nil, fmt.Errorf("Failed to get response from Garuda API: %w", err)

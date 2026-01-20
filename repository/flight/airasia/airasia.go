@@ -29,7 +29,7 @@ func GetAirAsiaRepo() types.FlightRepositoryInterface {
 
 func (r *AirasiaRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
 	// Hit endpoint
-	resp, err := utils.LoadJSONSampleResponse[types.AirAsiaResponse](constants.AIRASIA_AIRLINE)
+	resp, err := utils.LoadJSONSampleResponse[types.AirAsiaResponse](ctx, constants.AIRASIA_AIRLINE)
 
 	if err != nil {
 		return nil, fmt.Errorf("Failed to get response from AirAsia API: %w", err)

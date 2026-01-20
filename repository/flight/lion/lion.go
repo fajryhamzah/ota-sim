@@ -28,7 +28,7 @@ func GetLionRepo() types.FlightRepositoryInterface {
 
 func (r *LionRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
 	// Hit endpoint
-	resp, err := utils.LoadJSONSampleResponse[types.LionResponse](constants.LION_AIRLINE)
+	resp, err := utils.LoadJSONSampleResponse[types.LionResponse](ctx, constants.LION_AIRLINE)
 
 	if err != nil {
 		return nil, fmt.Errorf("Failed to get response from LionAir API: %w", err)

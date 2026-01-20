@@ -19,6 +19,8 @@ import (
 func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchRequest) (*types.FlightSearchResponse, error) {
 	repoRegistry := make([]types.FlightRepositoryInterface, 0)
 	metadata := &types.Metadata{}
+	ctx, cancel := context.WithTimeout(ctx, constants.DEFAULT_SEARCH_REQUEST_TIMEOUT)
+	defer cancel()
 
 	for _, airlineCode := range request.Airlines {
 		airlineRepo, err := flight.GetRepoByAirline(airlineCode)

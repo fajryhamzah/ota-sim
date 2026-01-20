@@ -71,5 +71,11 @@ func validateAndPopulateInput(req *types.FlightSearchRequest) error {
 		req.Airlines = constants.DEFAULT_AVAILABLE_AIRLINES
 	}
 
+	req.AirlineMap = make(map[string]bool)
+
+	for _, airline := range req.Airlines {
+		req.AirlineMap[airline] = true
+	}
+
 	return nil
 }
