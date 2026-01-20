@@ -2,6 +2,7 @@ package sorter
 
 import (
 	"sort"
+	"strings"
 
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/types"
@@ -51,7 +52,7 @@ func sortFlights(flights []*types.Flight, scorer Scorer, ascending bool) {
 }
 
 func Sort(req *types.FlightSearchRequest, flights []*types.Flight) {
-	switch req.SortBy {
+	switch strings.ToUpper(req.SortBy) {
 	case constants.SORT_LOWEST_PRICE:
 		sortFlights(flights, PriceScore, true)
 	case constants.SORT_HIGHEST_PRICE:

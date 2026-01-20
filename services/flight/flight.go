@@ -50,7 +50,6 @@ func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchR
 
 	flightData = filters.Filter(flightData, request)
 	sorter.Sort(request, flightData)
-	// apply sort + rank
 
 	return f.buildResponse(ctx, flightData, request), nil
 }

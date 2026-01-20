@@ -20,7 +20,7 @@ func dateFilter(flight *types.Flight, req *types.FlightSearchRequest) bool {
 }
 
 func dateParse(date string) time.Time {
-	reqDateTime, err := utils.ParseToJakartaTime(date, "2006-01-02 15:04:05 -0700 MST")
+	reqDateTime, err := utils.ParseToJakartaTime(date, "2006-01-02")
 
 	if err != nil {
 		// for fallback
