@@ -66,6 +66,12 @@ func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, e
 		return nil, err
 	}
 
+	stopsCount := 0
+
+	if len(g.Segments) > 0 {
+		stopsCount = len(g.Segments) - 1
+	}
+
 	flight := &types.Flight{
 		ID:                  g.FlightID,
 		AirlineCode:         g.AirlineCode,
@@ -77,7 +83,7 @@ func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, e
 		Departure:   dep,
 		Arrival:     arr,
 		DurationMin: g.DurationMin,
-		Stops:       len(g.Segments) - 1,
+		Stops:       stopsCount,
 
 		Price:    g.Price.Amount,
 		Currency: g.Price.Currency,

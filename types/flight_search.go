@@ -10,6 +10,7 @@ type FlightSearchRequest struct {
 	Passengers  string                       `json:"passengers"`
 	CabinClass  string                       `json:"cabin_class"`
 	MaxStop     *int                         `json:"max_stop"`
+	SortBy      string                       `json:"sort"`
 
 	// for validation
 	AirlineMap map[string]bool

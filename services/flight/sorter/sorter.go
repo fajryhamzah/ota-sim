@@ -1,0 +1,32 @@
+package sorter
+
+import (
+	"sort"
+
+	"github.com/fajryhamzah/ota-sim/constants"
+	"github.com/fajryhamzah/ota-sim/types"
+)
+
+type Scorer func(f *types.Flight) float64
+
+func PriceScore(f *types.Flight) float64 {
+	return float64(f.Price)
+}
+
+func sortFlights(flights []*types.Flight, scorer Scorer, ascending bool) {
+	sort.Slice(flights, func(i, j int) bool {
+		scoreI := scorer(flights[i])
+		scoreJ := scorer(flights[j])
+		if ascending {
+			return scoreI < scoreJ
+		}
+		return scoreI > scoreJ
+	})
+}
+
+func Sort(req *types.FlightSearchRequest, flights []*types.Flight) {
+	switch req.SortBy {
+	case constants.SORT_LOWEST_PRICE:
+		sortFlights(flights, PriceScore, true)
+	}
+}
