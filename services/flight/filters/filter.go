@@ -12,6 +12,7 @@ var (
 		// but just to be sure, we can filter it again here
 		originDestinationFilter,
 		dateFilter,
+		priceFilter,
 	}
 )
 
@@ -22,11 +23,15 @@ func Filter(flights []*types.Flight, req *types.FlightSearchRequest) []*types.Fl
 	filterred := make([]*types.Flight, 0)
 
 	for _, flight := range flights {
+		isValid := true
 		for _, filter := range FILTER_LIST {
 			if !filter(flight, req) {
-				continue
+				isValid = false
+				break
 			}
+		}
 
+		if isValid {
 			filterred = append(filterred, flight)
 		}
 	}
