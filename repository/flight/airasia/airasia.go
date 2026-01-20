@@ -9,9 +9,11 @@ import (
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/types"
 	"github.com/fajryhamzah/ota-sim/utils"
+	"golang.org/x/time/rate"
 )
 
 type AirasiaRepo struct {
+	limiter *rate.Limiter
 }
 
 var (
@@ -21,13 +23,18 @@ var (
 
 func GetAirAsiaRepo() types.FlightRepositoryInterface {
 	once.Do(func() {
-		airasiaClient = &AirasiaRepo{}
+		airasiaClient = &AirasiaRepo{
+			limiter: rate.NewLimiter(rate.Every(constants.DEFAULT_RPS), constants.DEFAULT_BURST),
+		}
 	})
 
 	return airasiaClient
 }
 
 func (r *AirasiaRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
+	if err := r.limiter.Wait(ctx); err != nil {
+		return nil, err
+	}
 	// Hit endpoint
 	resp, err := utils.LoadJSONSampleResponse[types.AirAsiaResponse](ctx, constants.AIRASIA_AIRLINE)
 

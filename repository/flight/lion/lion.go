@@ -8,9 +8,11 @@ import (
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/types"
 	"github.com/fajryhamzah/ota-sim/utils"
+	"golang.org/x/time/rate"
 )
 
 type LionRepo struct {
+	limiter *rate.Limiter
 }
 
 var (
@@ -20,13 +22,18 @@ var (
 
 func GetLionRepo() types.FlightRepositoryInterface {
 	once.Do(func() {
-		lionClient = &LionRepo{}
+		lionClient = &LionRepo{
+			limiter: rate.NewLimiter(rate.Every(constants.DEFAULT_RPS), constants.DEFAULT_BURST),
+		}
 	})
 
 	return lionClient
 }
 
 func (r *LionRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
+	if err := r.limiter.Wait(ctx); err != nil {
+		return nil, err
+	}
 	// Hit endpoint
 	resp, err := utils.LoadJSONSampleResponse[types.LionResponse](ctx, constants.LION_AIRLINE)
 

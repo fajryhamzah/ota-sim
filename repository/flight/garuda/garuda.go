@@ -9,9 +9,11 @@ import (
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/types"
 	"github.com/fajryhamzah/ota-sim/utils"
+	"golang.org/x/time/rate"
 )
 
 type GarudaRepo struct {
+	limiter *rate.Limiter
 }
 
 var (
@@ -21,13 +23,19 @@ var (
 
 func GetGarudaRepo() types.FlightRepositoryInterface {
 	once.Do(func() {
-		garudaClient = &GarudaRepo{}
+		garudaClient = &GarudaRepo{
+			limiter: rate.NewLimiter(rate.Every(constants.DEFAULT_RPS), constants.DEFAULT_BURST),
+		}
 	})
 
 	return garudaClient
 }
 
 func (r *GarudaRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
+	if err := r.limiter.Wait(ctx); err != nil {
+		return nil, err
+	}
+
 	// Hit endpoint
 	resp, err := utils.LoadJSONSampleResponse[types.GarudaResponse](ctx, constants.GARUDA_AIRLINE)
 

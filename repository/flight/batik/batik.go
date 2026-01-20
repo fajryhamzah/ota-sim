@@ -8,9 +8,11 @@ import (
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/types"
 	"github.com/fajryhamzah/ota-sim/utils"
+	"golang.org/x/time/rate"
 )
 
 type BatikRepo struct {
+	limiter *rate.Limiter
 }
 
 var (
@@ -20,13 +22,19 @@ var (
 
 func GetBatikRepo() types.FlightRepositoryInterface {
 	once.Do(func() {
-		batikClient = &BatikRepo{}
+		batikClient = &BatikRepo{
+			limiter: rate.NewLimiter(rate.Every(constants.DEFAULT_RPS), constants.DEFAULT_BURST),
+		}
 	})
 
 	return batikClient
 }
 
 func (r *BatikRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
+	if err := r.limiter.Wait(ctx); err != nil {
+		return nil, err
+	}
+
 	// Hit endpoint
 	resp, err := utils.LoadJSONSampleResponse[types.BatikResponse](ctx, constants.BATIK_AIRLINE)
 
