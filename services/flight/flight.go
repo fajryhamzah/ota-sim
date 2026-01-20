@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"regexp"
-	"strconv"
 
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/repository/flight"
@@ -72,19 +71,7 @@ func (f *FlightService) buildResponse(
 	flights []*types.Flight,
 	request *types.FlightSearchRequest,
 ) *types.FlightSearchResponse {
-	passenger, err := strconv.Atoi(request.Passengers)
-
-	if err != nil {
-		passenger = 0
-	}
-
-	searchCriteria := types.SearchCriteria{
-		Origin:        request.Origin,
-		Destination:   request.Destination,
-		DepartureDate: request.DepartureDate,
-		Passengers:    passenger,
-		CabinClass:    request.CabinClass,
-	}
+	searchCriteria := *request
 
 	flightResponse := make([]types.FlightResponse, 0)
 	removeSpace := regexp.MustCompile(`\s+`)

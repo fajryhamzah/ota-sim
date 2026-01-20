@@ -1,25 +1,30 @@
 package types
 
 type FlightSearchRequest struct {
-	Origin        string `json:'origin'`
-	Destination   string `json:'destination'`
-	DepartureDate string `json:'departureDate'`
-	ReturnDate    string `json:'returnDate'`
-	Passengers    string `json:'passengers'`
-	CabinClass    string `json:'cabinClass'`
-}
-type FlightSearchResponse struct {
-	SearchCriteria SearchCriteria   `json:"search_criteria"`
-	Metadata       Metadata         `json:"metadata"`
-	Flights        []FlightResponse `json:"flights"`
+	Origin      string                       `json:"origin"`
+	Destination string                       `json:"destination"`
+	Date        FlighSearchDateRequest       `json:"date"`
+	PriceRange  FlighSearchPriceRangeRequest `json:"price_range"`
+	Airlines    []string                     `json:"airline_codes"`
+	Duration    int                          `json:"duration"`
+	Passengers  string                       `json:"passengers"`
+	CabinClass  string                       `json:"cabin_class"`
 }
 
-type SearchCriteria struct {
-	Origin        string `json:"origin"`
-	Destination   string `json:"destination"`
+type FlighSearchDateRequest struct {
 	DepartureDate string `json:"departure_date"`
-	Passengers    int    `json:"passengers"`
-	CabinClass    string `json:"cabin_class"`
+	ArrivalDate   string `json:"arrival_date"`
+}
+
+type FlighSearchPriceRangeRequest struct {
+	Min int `json:"min"`
+	Max int `json:"max"`
+}
+
+type FlightSearchResponse struct {
+	SearchCriteria FlightSearchRequest `json:"search_criteria"`
+	Metadata       Metadata            `json:"metadata"`
+	Flights        []FlightResponse    `json:"flights"`
 }
 
 type Metadata struct {

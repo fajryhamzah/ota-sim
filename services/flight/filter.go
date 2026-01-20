@@ -13,7 +13,7 @@ import (
 func (f *FlightService) mainFilter(flights []*types.Flight, req *types.FlightSearchRequest) []*types.Flight {
 	filterredFlight := make([]*types.Flight, 0)
 	origin, destination := utils.NormalizeText(req.Origin), utils.NormalizeText(req.Destination)
-	reqDateTime, err := utils.ParseToJakartaTime(req.DepartureDate, "2006-01-02 15:04:05 -0700 MST")
+	reqDateTime, err := utils.ParseToJakartaTime(req.Date.DepartureDate, "2006-01-02 15:04:05 -0700 MST")
 
 	if err != nil {
 		// for fallback
