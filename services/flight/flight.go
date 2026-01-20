@@ -7,6 +7,7 @@ import (
 
 	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/repository/flight"
+	"github.com/fajryhamzah/ota-sim/services/flight/filters"
 	"github.com/fajryhamzah/ota-sim/types"
 	"github.com/fajryhamzah/ota-sim/utils"
 )
@@ -46,7 +47,7 @@ func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchR
 		flightData = append(flightData, res.flights...)
 	}
 
-	flightData = f.filter(flightData, request)
+	flightData = filters.Filter(flightData, request)
 	// apply sort + rank
 
 	return f.buildResponse(ctx, flightData, request), nil
