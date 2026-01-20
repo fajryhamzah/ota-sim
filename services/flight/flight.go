@@ -11,6 +11,7 @@ import (
 	"github.com/fajryhamzah/ota-sim/services/flight/sorter"
 	"github.com/fajryhamzah/ota-sim/types"
 	"github.com/fajryhamzah/ota-sim/utils"
+	"github.com/fajryhamzah/ota-sim/utils/logger"
 )
 
 func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchRequest) (*types.FlightSearchResponse, error) {
@@ -20,7 +21,7 @@ func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchR
 		airlineRepo, err := flight.GetRepoByAirline(airlineCode)
 
 		if err != nil {
-			// put to log for tracing
+			logger.Log(ctx, err, request)
 			continue
 		}
 
@@ -41,7 +42,7 @@ func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchR
 		res := <-resultFlightCh
 
 		if res.err != nil {
-			// put to log for tracing
+			logger.Log(ctx, res.err, request)
 			continue
 		}
 

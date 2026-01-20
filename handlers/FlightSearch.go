@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 
 	"github.com/fajryhamzah/ota-sim/services/flight"
@@ -35,8 +34,6 @@ func (h *FlightSearchHandler) SearchHandler(w http.ResponseWriter, r *http.Reque
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-
-	fmt.Printf("%+v", req)
 
 	resp, err := h.searchService.Search(r.Context(), &req)
 
