@@ -3,11 +3,12 @@ package types
 import "time"
 
 type Flight struct {
-	ID          string
-	AirlineCode string
-	AirlineName string
-	Origin      string
-	Destination string
+	ID                  string
+	AirlineCode         string
+	AirlineName         string
+	AirlineInternalCode string
+	Origin              string
+	Destination         string
 
 	Departure   time.Time
 	Arrival     time.Time

@@ -78,11 +78,12 @@ func (r *LionRepo) mapResponseToFlight(l types.LionFlight) (*types.Flight, error
 	}
 
 	flight := &types.Flight{
-		ID:          l.ID,
-		AirlineCode: l.Carrier.IATA,
-		AirlineName: l.Carrier.Name,
-		Origin:      l.Route.From.Code,
-		Destination: l.Route.To.Code,
+		ID:                  l.ID,
+		AirlineCode:         l.Carrier.IATA,
+		AirlineName:         l.Carrier.Name,
+		AirlineInternalCode: constants.LION_AIRLINE,
+		Origin:              l.Route.From.Code,
+		Destination:         l.Route.To.Code,
 
 		Departure:   dep,
 		Arrival:     arr,

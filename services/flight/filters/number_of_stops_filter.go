@@ -5,5 +5,9 @@ import (
 )
 
 func numberOfStopsFilter(flight *types.Flight, req *types.FlightSearchRequest) bool {
-	return flight.Stops <= req.MaxStop
+	if req.MaxStop == nil {
+		return true
+	}
+
+	return flight.Stops <= *req.MaxStop
 }

@@ -70,9 +70,10 @@ func (r *BatikRepo) mapResponseToFlight(b types.BatikFlight) (*types.Flight, err
 	parsedBaggage := parseBaggage(b.BaggageInfo)
 
 	flight := &types.Flight{
-		ID:          b.FlightNumber,
-		AirlineCode: b.AirlineIATA,
-		AirlineName: b.AirlineName,
+		ID:                  b.FlightNumber,
+		AirlineCode:         b.AirlineIATA,
+		AirlineName:         b.AirlineName,
+		AirlineInternalCode: constants.BATIK_AIRLINE,
 		Origin:      b.Origin,
 		Destination: b.Destination,
 

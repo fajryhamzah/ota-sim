@@ -9,7 +9,10 @@ type FlightSearchRequest struct {
 	Duration    int                          `json:"duration"`
 	Passengers  string                       `json:"passengers"`
 	CabinClass  string                       `json:"cabin_class"`
-	MaxStop     int                          `json:"max_stop"`
+	MaxStop     *int                         `json:"max_stop"`
+
+	// for validation
+	AirlineMap map[string]bool
 }
 
 type FlighSearchDateRequest struct {

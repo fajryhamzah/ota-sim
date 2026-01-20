@@ -67,11 +67,12 @@ func (r *GarudaRepo) mapResponseToFlight(g types.GarudaFlight) (*types.Flight, e
 	}
 
 	flight := &types.Flight{
-		ID:          g.FlightID,
-		AirlineCode: g.AirlineCode,
-		AirlineName: g.Airline,
-		Origin:      g.Departure.Airport,
-		Destination: g.Arrival.Airport,
+		ID:                  g.FlightID,
+		AirlineCode:         g.AirlineCode,
+		AirlineName:         g.Airline,
+		AirlineInternalCode: constants.GARUDA_AIRLINE,
+		Origin:              g.Departure.Airport,
+		Destination:         g.Arrival.Airport,
 
 		Departure:   dep,
 		Arrival:     arr,

@@ -69,11 +69,12 @@ func (r *AirasiaRepo) mapResponseToFlight(a types.AirAsiaFlight) (*types.Flight,
 	parsedBaggage := parseBaggage(a.BaggageNote)
 
 	flight := &types.Flight{
-		ID:          a.FlightCode,
-		AirlineCode: "QZ",
-		AirlineName: a.Airline,
-		Origin:      a.FromAirport,
-		Destination: a.ToAirport,
+		ID:                  a.FlightCode,
+		AirlineCode:         "QZ",
+		AirlineName:         a.Airline,
+		AirlineInternalCode: constants.AIRASIA_AIRLINE,
+		Origin:              a.FromAirport,
+		Destination:         a.ToAirport,
 
 		Departure:   dep,
 		Arrival:     arr,
