@@ -17,7 +17,7 @@ import (
 func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchRequest) (*types.FlightSearchResponse, error) {
 	repoRegistry := make([]types.FlightRepositoryInterface, 0)
 
-	for _, airlineCode := range constants.DEFAULT_AVAILABLE_AIRLINES {
+	for _, airlineCode := range request.Airlines {
 		airlineRepo, err := flight.GetRepoByAirline(airlineCode)
 
 		if err != nil {

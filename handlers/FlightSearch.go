@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 
+	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/services/flight"
 	"github.com/fajryhamzah/ota-sim/types"
 )
@@ -25,7 +27,7 @@ func (h *FlightSearchHandler) SearchHandler(w http.ResponseWriter, r *http.Reque
 	}
 
 	var (
-		req types.FlightSearchRequest
+		req *types.FlightSearchRequest
 	)
 
 	err := json.NewDecoder(r.Body).Decode(&req)
@@ -35,7 +37,14 @@ func (h *FlightSearchHandler) SearchHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	resp, err := h.searchService.Search(r.Context(), &req)
+	err = validateAndPopulateInput(req)
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	resp, err := h.searchService.Search(r.Context(), req)
 
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -51,4 +60,16 @@ func (h *FlightSearchHandler) SearchHandler(w http.ResponseWriter, r *http.Reque
 
 	w.Header().Set("Content-Type", "application/json")
 	w.Write(jsonData)
+}
+
+func validateAndPopulateInput(req *types.FlightSearchRequest) error {
+	if req.Origin == "" || req.Destination == "" || (req.Date.DepartureDate == "" && req.Date.ArrivalDate == "") {
+		return errors.New("Origin, Destination and Departure/Arrival date are required.")
+	}
+
+	if len(req.Airlines) <= 0 {
+		req.Airlines = constants.DEFAULT_AVAILABLE_AIRLINES
+	}
+
+	return nil
 }
