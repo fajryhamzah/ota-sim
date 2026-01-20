@@ -13,6 +13,10 @@ func PriceScore(f *types.Flight) float64 {
 	return float64(f.Price)
 }
 
+func DurationScore(f *types.Flight) float64 {
+	return float64(f.DurationMin)
+}
+
 func sortFlights(flights []*types.Flight, scorer Scorer, ascending bool) {
 	sort.Slice(flights, func(i, j int) bool {
 		scoreI := scorer(flights[i])
@@ -30,5 +34,9 @@ func Sort(req *types.FlightSearchRequest, flights []*types.Flight) {
 		sortFlights(flights, PriceScore, true)
 	case constants.SORT_HIGHEST_PRICE:
 		sortFlights(flights, PriceScore, false)
+	case constants.SORT_SHORTEST_DURATION:
+		sortFlights(flights, DurationScore, true)
+	case constants.SORT_LONGEST_DURATION:
+		sortFlights(flights, DurationScore, false)
 	}
 }
