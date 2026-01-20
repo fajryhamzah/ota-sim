@@ -106,7 +106,18 @@ func (f *FlightService) fetchFromRepo(
 	request *types.FlightSearchRequest,
 	ch chan<- FlightSearchFetchResult,
 ) {
-	flightData, err := repo.FetchFlight(ctx, *request)
+	var flightData []*types.Flight
+
+	err := utils.RetryWithBackoff(
+		ctx,
+		constants.DEFAULT_MAX_RETRY_ATTEMPT,
+		constants.DEFAULT_DELAY_BACKOFF_PER_RETRY,
+		func() error {
+			var err error
+			flightData, err = repo.FetchFlight(ctx, *request)
+			return err
+		},
+	)
 
 	ch <- FlightSearchFetchResult{
 		flights: flightData,
