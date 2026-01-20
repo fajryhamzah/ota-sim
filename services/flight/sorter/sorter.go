@@ -28,5 +28,7 @@ func Sort(req *types.FlightSearchRequest, flights []*types.Flight) {
 	switch req.SortBy {
 	case constants.SORT_LOWEST_PRICE:
 		sortFlights(flights, PriceScore, true)
+	case constants.SORT_HIGHEST_PRICE:
+		sortFlights(flights, PriceScore, false)
 	}
 }
