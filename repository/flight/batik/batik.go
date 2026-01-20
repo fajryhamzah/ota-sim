@@ -32,7 +32,7 @@ func GetBatikRepo() types.FlightRepositoryInterface {
 
 func (r *BatikRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
 	if err := r.limiter.Wait(ctx); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("Rate limit exceed: %w", err)
 	}
 
 	// Hit endpoint

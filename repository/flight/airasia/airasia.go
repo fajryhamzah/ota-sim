@@ -33,7 +33,7 @@ func GetAirAsiaRepo() types.FlightRepositoryInterface {
 
 func (r *AirasiaRepo) FetchFlight(ctx context.Context, request types.FlightSearchRequest) ([]*types.Flight, error) {
 	if err := r.limiter.Wait(ctx); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("Rate limit exceed: %w", err)
 	}
 	// Hit endpoint
 	resp, err := utils.LoadJSONSampleResponse[types.AirAsiaResponse](ctx, constants.AIRASIA_AIRLINE)
