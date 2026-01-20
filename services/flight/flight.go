@@ -17,10 +17,39 @@ import (
 )
 
 func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchRequest) (*types.FlightSearchResponse, error) {
-	repoRegistry := make([]types.FlightRepositoryInterface, 0)
-	metadata := &types.Metadata{}
 	ctx, cancel := context.WithTimeout(ctx, constants.DEFAULT_SEARCH_REQUEST_TIMEOUT)
 	defer cancel()
+
+	flightData, metadata, err := f.fetchFlightData(ctx, request)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return f.buildResponse(ctx, flightData, request, metadata), nil
+}
+
+func (f *FlightService) fetchFlightData(ctx context.Context, request *types.FlightSearchRequest) ([]*types.Flight, *types.Metadata, error) {
+	cacheKey := fmt.Sprintf(
+		"SEARCH_%s_%s_%s",
+		utils.NormalizeText(request.Origin),
+		utils.NormalizeText(request.Destination),
+		request.Date.DepartureDate,
+	)
+
+	cacheData, isFound := f.cache.Get(cacheKey)
+
+	if isFound {
+		res := cacheData.(*FlightSearchCacheResult)
+		flights := append([]*types.Flight(nil), res.Flights...)
+		metadata := *res.Metadata
+		metadata.CacheHit = true
+
+		return flights, &metadata, nil
+	}
+
+	metadata := &types.Metadata{}
+	repoRegistry := make([]types.FlightRepositoryInterface, 0)
 
 	for _, airlineCode := range request.Airlines {
 		airlineRepo, err := flight.GetRepoByAirline(airlineCode)
@@ -58,10 +87,17 @@ func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchR
 		flightData = append(flightData, res.flights...)
 	}
 
+	cacheResult := &FlightSearchCacheResult{
+		Flights:  flightData,
+		Metadata: metadata,
+	}
+
+	f.cache.Set(cacheKey, cacheResult, constants.DEFAULT_CACHE_DURATION)
+
 	flightData = filters.Filter(flightData, request)
 	sorter.Sort(request, flightData)
 
-	return f.buildResponse(ctx, flightData, request, metadata), nil
+	return flightData, metadata, nil
 }
 
 func (f *FlightService) fetchFromRepo(

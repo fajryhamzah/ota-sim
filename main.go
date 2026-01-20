@@ -5,13 +5,16 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/fajryhamzah/ota-sim/constants"
 	"github.com/fajryhamzah/ota-sim/handlers"
 	"github.com/fajryhamzah/ota-sim/middlewares"
 	"github.com/fajryhamzah/ota-sim/services/flight"
+	"github.com/patrickmn/go-cache"
 )
 
 func main() {
-	srv := flight.NewFlightService()
+	c := cache.New(constants.DEFAULT_CACHE_DURATION, constants.DEFAULT_CACHE_PURGE_DURATION)
+	srv := flight.NewFlightService(c)
 	handler := handlers.NewFlightSearchHandler(srv)
 
 	http.Handle(
