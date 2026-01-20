@@ -76,8 +76,9 @@ type Duration struct {
 }
 
 type Price struct {
-	Amount   int    `json:"amount"`
-	Currency string `json:"currency"`
+	Amount    int    `json:"amount"`
+	Formatted string `json:"formatted"`
+	Currency  string `json:"currency"`
 }
 
 type Baggage struct {

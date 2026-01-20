@@ -196,8 +196,9 @@ func (f *FlightService) buildResponse(
 			},
 			Stops: flight.Stops,
 			Price: types.Price{
-				Amount:   flight.Price,
-				Currency: flight.Currency,
+				Amount:    flight.Price,
+				Formatted: utils.FormatToIDR(flight.Price),
+				Currency:  flight.Currency,
 			},
 			AvailableSeats: flight.AvailableSeat,
 			CabinClass:     flight.CabinClass,

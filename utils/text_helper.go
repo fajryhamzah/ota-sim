@@ -1,8 +1,10 @@
 package utils
 
 import (
+	"fmt"
 	"strings"
 
+	"github.com/dustin/go-humanize"
 	"github.com/fajryhamzah/ota-sim/constants"
 )
 
@@ -28,4 +30,8 @@ func AirportToCityConvert(airportCode string) string {
 	}
 
 	return city
+}
+
+func FormatToIDR(amount int) string {
+	return fmt.Sprintf("Rp%s", humanize.Comma(int64(amount)))
 }
