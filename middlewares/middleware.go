@@ -3,12 +3,14 @@ package middlewares
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/google/uuid"
 )
 
 type (
-	traceIdKey struct{}
+	traceIdKey     struct{}
+	requestTimeKey struct{}
 )
 
 func Chain(h http.Handler, mws ...func(http.Handler) http.Handler) http.Handler {
@@ -33,4 +35,21 @@ func withTraceId(ctx context.Context, id string) context.Context {
 func GetTraceId(ctx context.Context) (string, bool) {
 	id, ok := ctx.Value(traceIdKey{}).(string)
 	return id, ok
+}
+
+func RequestTimeMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := withRequestTime(r.Context())
+
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+func withRequestTime(ctx context.Context) context.Context {
+	return context.WithValue(ctx, requestTimeKey{}, time.Now())
+}
+
+func GetRequestTime(ctx context.Context) (time.Time, bool) {
+	tm, ok := ctx.Value(requestTimeKey{}).(time.Time)
+	return tm, ok
 }

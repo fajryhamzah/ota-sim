@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"time"
 
 	"github.com/fajryhamzah/ota-sim/constants"
+	"github.com/fajryhamzah/ota-sim/middlewares"
 	"github.com/fajryhamzah/ota-sim/repository/flight"
 	"github.com/fajryhamzah/ota-sim/services/flight/filters"
 	"github.com/fajryhamzah/ota-sim/services/flight/sorter"
@@ -16,6 +18,7 @@ import (
 
 func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchRequest) (*types.FlightSearchResponse, error) {
 	repoRegistry := make([]types.FlightRepositoryInterface, 0)
+	metadata := &types.Metadata{}
 
 	for _, airlineCode := range request.Airlines {
 		airlineRepo, err := flight.GetRepoByAirline(airlineCode)
@@ -28,7 +31,9 @@ func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchR
 		repoRegistry = append(repoRegistry, airlineRepo)
 	}
 
-	resultFlightCh := make(chan FlightSearchFetchResult, len(repoRegistry))
+	providersCount := len(repoRegistry)
+	resultFlightCh := make(chan FlightSearchFetchResult, providersCount)
+	metadata.ProvidersQueried = providersCount
 
 	for _, repo := range repoRegistry {
 		go f.fetchFromRepo(ctx, repo, request, resultFlightCh)
@@ -38,21 +43,23 @@ func (f *FlightService) Search(ctx context.Context, request *types.FlightSearchR
 		flightData []*types.Flight
 	)
 
-	for i := 0; i < len(repoRegistry); i++ {
+	for i := 0; i < providersCount; i++ {
 		res := <-resultFlightCh
 
 		if res.err != nil {
 			logger.Log(ctx, res.err, request)
+			metadata.ProvidersFailed += 1
 			continue
 		}
 
+		metadata.ProvidersSucceeded += 1
 		flightData = append(flightData, res.flights...)
 	}
 
 	flightData = filters.Filter(flightData, request)
 	sorter.Sort(request, flightData)
 
-	return f.buildResponse(ctx, flightData, request), nil
+	return f.buildResponse(ctx, flightData, request, metadata), nil
 }
 
 func (f *FlightService) fetchFromRepo(
@@ -73,8 +80,15 @@ func (f *FlightService) buildResponse(
 	ctx context.Context,
 	flights []*types.Flight,
 	request *types.FlightSearchRequest,
+	metadata *types.Metadata,
 ) *types.FlightSearchResponse {
 	searchCriteria := *request
+	metadata.TotalResults = len(flights)
+	requestStartTime, ok := middlewares.GetRequestTime(ctx)
+
+	if ok {
+		metadata.SearchTimeMs = int(time.Since(requestStartTime).Milliseconds())
+	}
 
 	flightResponse := make([]types.FlightResponse, 0)
 	removeSpace := regexp.MustCompile(`\s+`)
@@ -149,6 +163,7 @@ func (f *FlightService) buildResponse(
 
 	return &types.FlightSearchResponse{
 		SearchCriteria: searchCriteria,
+		Metadata:       *metadata,
 		Flights:        flightResponse,
 	}
 }

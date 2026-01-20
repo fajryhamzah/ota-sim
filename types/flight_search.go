@@ -13,7 +13,7 @@ type FlightSearchRequest struct {
 	SortBy      string                       `json:"sort"`
 
 	// for validation
-	AirlineMap map[string]bool
+	AirlineMap map[string]bool `json:"-"`
 }
 
 type FlighSearchDateRequest struct {

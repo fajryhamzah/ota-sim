@@ -19,6 +19,7 @@ func main() {
 		middlewares.Chain(
 			http.HandlerFunc(handler.SearchHandler),
 			middlewares.TracerMiddleware,
+			middlewares.RequestTimeMiddleware,
 		),
 	)
 
